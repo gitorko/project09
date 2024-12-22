@@ -1,6 +1,6 @@
 # project09
 
-Spring API with Ollama
+Spring AI with Ollama
 
 ### Version
 
@@ -23,16 +23,18 @@ Run llama3 model in ollama
 
 ```bash
 openssl s_client -showcerts -connect registry.ollama.ai:443 </dev/null | openssl x509 -outform PEM > ollama-registry.crt
+openssl s_client -showcerts -connect developers.cloudflare.com:443 </dev/null | openssl x509 -outform PEM > cloudflare.crt
+openssl s_client -showcerts -connect r2.cloudflarestorage.com:443 </dev/null | openssl x509 -outform PEM > cloudflarestorage.crt
 
-echo | openssl s_client -showcerts -connect developers.cloudflare.com:443 2>/dev/null | openssl x509 -outform PEM > cloudflare.crt
 
-docker cp ollama.crt ollama:/usr/local/share/ca-certificates/ollama-registry.crt
-docker cp cloudflare.crt ollama:/usr/local/share/ca-certificates/cloudflare.crt
+docker cp ollama-registry.crt ollama:/etc/ssl/certs//ollama-registry.crt
+docker cp cloudflare.crt ollama:/etc/ssl/certs//cloudflare.crt
+docker cp cloudflarestorage.crt ollama:/etc/ssl/certs/cloudflarestorage.crt
 
 docker exec -it ollama bash
 update-ca-certificates
+apt-get update && apt-get install -y ca-certificates
 exit
-
 docker restart ollama
 
 docker exec -it ollama ollama run llama3
