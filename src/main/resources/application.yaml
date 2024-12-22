@@ -1,0 +1,8 @@
+
+spring.application.name: project09
+spring:
+  main:
+    web-application-type: none
+  ai:
+    ollama:
+      base-url: localhost:11434
