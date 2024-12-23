@@ -35,9 +35,10 @@ public class Main {
                 // Read the input string
                 String inputString = scanner.nextLine();
                 // Output the input string
-                System.out.println("You entered: " + inputString);
+                System.out.println("You Asked: " + inputString);
                 response = chatModel.call(
                         new Prompt(inputString));
+                System.out.println("LLM Response: ");
                 System.out.println(response.getResults());
             }
         };
