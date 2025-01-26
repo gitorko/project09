@@ -1,9 +1,30 @@
-spring.application.name: project09
 spring:
+  application:
+    name: project09
   main:
-    web-application-type: none
+    banner-mode: "off"
   ai:
     ollama:
       base-url: http://localhost:11434
       chat:
         model: llama3
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-main.yaml
+  datasource:
+    driver-class-name: org.postgresql.Driver
+    host: localhost
+    url: jdbc:postgresql://${spring.datasource.host}:5432/test-db
+    username: test
+    password: test@123
+    hikari:
+      connection-timeout: 60000
+      maximum-pool-size: 5
+      idle-timeout: 30000
+      pool-name: SpringBootHikariCP
+      minimum-idle: 3
+      max-lifetime: 1800000
+      connection-test-query: SELECT 1
+      auto-commit: true
+  threads:
+    virtual:
+      enabled: true
