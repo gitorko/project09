@@ -13,6 +13,17 @@ openjdk 21
 
 ### Ollama
 
+Download and install ollama
+[https://ollama.com/](https://ollama.com/)
+
+Run the model
+
+```bash
+ollama run llama3
+```
+
+### Ollama (Docker)
+
 Start the ollama container
 
 ```bash
