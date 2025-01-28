@@ -1,8 +1,7 @@
 package com.demo.project09.controller;
 
-import com.demo.project09.service.ChatService;
-import com.demo.project09.service.TaskService;
-import org.springframework.ai.chat.model.ChatResponse;
+import com.demo.project09.agent.ChatAgent;
+import com.demo.project09.agent.TodoAgent;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -13,10 +12,10 @@ import java.time.Instant;
 public class HomeController {
 
     @Autowired
-    TaskService taskService;
+    TodoAgent todoAgent;
 
     @Autowired
-    ChatService chatService;
+    ChatAgent chatAgent;
 
     @GetMapping("/time")
     public String getDate() {
@@ -25,11 +24,12 @@ public class HomeController {
 
     @PostMapping("/talk")
     public String talk(@RequestBody String message) {
-        return chatService.talk(message);
+        return chatAgent.talk(message);
     }
 
     @PostMapping("/agent")
     public String agent(@RequestBody String message) {
-        return taskService.agent(message);
+        String chatId = "10";
+        return todoAgent.talk(chatId, message);
     }
 }

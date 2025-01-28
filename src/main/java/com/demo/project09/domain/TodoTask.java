@@ -20,5 +20,5 @@ public class TodoTask {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    private String task_description;
+    private String taskDescription;
 }

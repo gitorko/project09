@@ -22,6 +22,10 @@ Run the model
 ollama run llama3
 ```
 
+```bash
+ollama pull mxbai-embed-large
+```
+
 ### Postgres DB
 
 ```bash
