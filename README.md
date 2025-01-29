@@ -19,10 +19,7 @@ Download and install ollama
 Run the model
 
 ```bash
-ollama run llama3
-```
-
-```bash
+ollama run llama3.1
 ollama pull mxbai-embed-large
 ```
 
