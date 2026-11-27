@@ -1,0 +1,21 @@
+meta {
+  name: Memory - Follow-up uses memory
+  type: http
+  seq: 12
+}
+
+post {
+  url: {{baseUrl}}/agent
+  body: text
+  auth: none
+}
+
+headers {
+  Content-Type: text/plain
+  X-User-Id: {{userId}}
+  X-Conversation-Id: {{conversationId}}
+}
+
+body:text {
+  add a task to send the Apollo status report
+}

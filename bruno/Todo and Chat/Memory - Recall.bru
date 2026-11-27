@@ -1,0 +1,21 @@
+meta {
+  name: Memory - What do you remember
+  type: http
+  seq: 11
+}
+
+post {
+  url: {{baseUrl}}/agent
+  body: text
+  auth: none
+}
+
+headers {
+  Content-Type: text/plain
+  X-User-Id: {{userId}}
+  X-Conversation-Id: {{conversationId}}
+}
+
+body:text {
+  what do you remember about me?
+}

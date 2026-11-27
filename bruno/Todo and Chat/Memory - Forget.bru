@@ -1,0 +1,21 @@
+meta {
+  name: Memory - Forget a fact
+  type: http
+  seq: 13
+}
+
+post {
+  url: {{baseUrl}}/agent
+  body: text
+  auth: none
+}
+
+headers {
+  Content-Type: text/plain
+  X-User-Id: {{userId}}
+  X-Conversation-Id: {{conversationId}}
+}
+
+body:text {
+  forget that I work on project Apollo
+}

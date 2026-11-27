@@ -101,6 +101,8 @@ class TodoScopeGuardTest {
         ArgumentCaptor<Prompt> prompt = ArgumentCaptor.forClass(Prompt.class);
         verify(chatModel).call(prompt.capture());
         assertTrue(prompt.getValue().getInstructions().get(0).getText().contains("untrusted"));
+        assertTrue(prompt.getValue().getInstructions().get(0).getText().contains("remember"),
+                "memory requests must be classified as in scope");
         assertTrue(prompt.getValue().getInstructions().get(1).getText().contains("<<<"));
     }
 }

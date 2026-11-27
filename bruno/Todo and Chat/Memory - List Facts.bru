@@ -1,0 +1,16 @@
+meta {
+  name: Memory - List facts (REST)
+  type: http
+  seq: 14
+}
+
+get {
+  url: {{baseUrl}}/agent/memories
+  body: none
+  auth: none
+}
+
+headers {
+  X-User-Id: {{userId}}
+  X-Conversation-Id: {{conversationId}}
+}

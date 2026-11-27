@@ -29,6 +29,8 @@ public class TodoScopeGuard {
 
             ALLOW only if the user message is:
             - a request to add, list, show, get, search, find or delete todo tasks, or
+            - a request to remember, recall or forget something about the user (their name, a project, how they like
+              answers), or a question about what the assistant remembers about them, or
             - a short greeting or thanks, or
             - a direct answer to the assistant's previous question about a todo task (for example a task
               description, task number or keyword).

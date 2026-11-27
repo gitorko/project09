@@ -27,6 +27,19 @@ spring:
       connection-test-query: SELECT 1
       auto-commit: true
   ai:
+    retry:
+      # Spring AI's default is 10 attempts with growing backoff, which makes calls hang for minutes when
+      # Ollama is down. Fail fast instead so the API can answer 503.
+      max-attempts: 2
+      backoff:
+        initial-interval: 500ms
+        multiplier: 2
+        max-interval: 2s
+    session:
+      time-to-live: 30d            # idle conversations are expired after this long
+      repository:
+        jdbc:
+          initialize-schema: always   # creates AI_SESSION* tables in Postgres (they are not in Liquibase)
     ollama:
       base-url: ${OLLAMA_BASE_URL:http://localhost:11434}
       init:
@@ -47,6 +60,10 @@ spring:
         distance-type: COSINE_DISTANCE
 
 todo:
+  memory:
+    compaction-trigger-turns: 12   # when a conversation has more turns than this, older ones are summarized
+    keep-turns: 6                  # turns kept verbatim after summarizing
+    max-facts-per-user: 20
   guard:
     enabled: true   # classifier gate that keeps /agent to todo requests only (one extra short LLM call)
 

@@ -18,7 +18,8 @@ public final class TestDb {
                 "jdbc:h2:mem:" + UUID.randomUUID() + ";MODE=PostgreSQL;DB_CLOSE_DELAY=-1", "sa", "");
         ResourceDatabasePopulator populator = new ResourceDatabasePopulator(
                 new ClassPathResource("db/changelog/changes/001-initial-schema.sql"),
-                new ClassPathResource("db/changelog/changes/002-rag-document.sql"));
+                new ClassPathResource("db/changelog/changes/002-rag-document.sql"),
+                new ClassPathResource("db/changelog/changes/003-user-memory.sql"));
         populator.execute(ds);
         return new JdbcTemplate(ds);
     }

@@ -1,0 +1,16 @@
+meta {
+  name: Conversation - Reset history
+  type: http
+  seq: 18
+}
+
+delete {
+  url: {{baseUrl}}/agent/history
+  body: none
+  auth: none
+}
+
+headers {
+  X-User-Id: {{userId}}
+  X-Conversation-Id: {{conversationId}}
+}

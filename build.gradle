@@ -38,7 +38,7 @@ dependencies {
     // Ollama: chat + embeddings (no API key)
     implementation 'org.springframework.ai:spring-ai-starter-model-ollama'
     // Conversation memory (replaces the ChatMemory API, deprecated for removal in Spring AI 2.1)
-    implementation 'org.springframework.ai:spring-ai-session'
+    implementation 'org.springframework.ai:spring-ai-starter-model-session-jdbc'   // SessionService backed by Postgres
     implementation 'org.springframework.ai:spring-ai-session-advisor'
     // Vector store
     implementation 'org.springframework.ai:spring-ai-starter-vector-store-pgvector'

@@ -1,0 +1,16 @@
+meta {
+  name: Memory - Delete a fact (REST)
+  type: http
+  seq: 15
+}
+
+delete {
+  url: {{baseUrl}}/agent/memories/1
+  body: none
+  auth: none
+}
+
+headers {
+  X-User-Id: {{userId}}
+  X-Conversation-Id: {{conversationId}}
+}
