@@ -1,0 +1,11 @@
+meta {
+  name: Delete Document
+  type: http
+  seq: 8
+}
+
+delete {
+  url: {{baseUrl}}/api/documents/{{documentId}}
+  body: none
+  auth: none
+}

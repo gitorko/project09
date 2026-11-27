@@ -1,0 +1,19 @@
+meta {
+  name: Todo Agent - Get by Number
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/agent
+  body: text
+  auth: none
+}
+
+headers {
+  Content-Type: text/plain
+}
+
+body:text {
+  get me the task number 1
+}

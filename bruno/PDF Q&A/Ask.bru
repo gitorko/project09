@@ -1,0 +1,22 @@
+meta {
+  name: Ask a Section
+  type: http
+  seq: 11
+}
+
+post {
+  url: {{baseUrl}}/api/ask
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "section": "{{section}}",
+    "question": "Replace with a question about the PDFs in this section"
+  }
+}

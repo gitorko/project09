@@ -1,0 +1,11 @@
+meta {
+  name: Download Document PDF
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{baseUrl}}/api/documents/{{documentId}}/file
+  body: none
+  auth: none
+}

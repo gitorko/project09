@@ -1,0 +1,21 @@
+meta {
+  name: Add PDF From URL to Section
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/sections/{{section}}/documents/url
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "url": "https://example.com/some-document.pdf"
+  }
+}

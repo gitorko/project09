@@ -1,0 +1,19 @@
+meta {
+  name: Todo Agent - Get All
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/agent
+  body: text
+  auth: none
+}
+
+headers {
+  Content-Type: text/plain
+}
+
+body:text {
+  show me all the todo tasks
+}

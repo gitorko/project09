@@ -1,0 +1,11 @@
+meta {
+  name: Delete Section (force)
+  type: http
+  seq: 9
+}
+
+delete {
+  url: {{baseUrl}}/api/sections/{{section}}?force=true
+  body: none
+  auth: none
+}

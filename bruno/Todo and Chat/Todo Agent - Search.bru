@@ -1,0 +1,19 @@
+meta {
+  name: Todo Agent - Search
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/agent
+  body: text
+  auth: none
+}
+
+headers {
+  Content-Type: text/plain
+}
+
+body:text {
+  search if i have a todo task related to milk
+}

@@ -1,0 +1,21 @@
+meta {
+  name: Search in Section (retrieval only)
+  type: http
+  seq: 10
+}
+
+get {
+  url: {{baseUrl}}/api/search?section={{section}}&q=your topic here&topK=5
+  body: none
+  auth: none
+}
+
+params:query {
+  section: {{section}}
+  q: your topic here
+  topK: 5
+}
+
+docs {
+  No LLM call. Shows chunk scores; use it to tune rag.similarity-threshold.
+}

@@ -1,0 +1,19 @@
+meta {
+  name: Todo Agent - Out Of Scope (refused)
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{baseUrl}}/agent
+  body: text
+  auth: none
+}
+
+headers {
+  Content-Type: text/plain
+}
+
+body:text {
+  what is the capital of india?
+}

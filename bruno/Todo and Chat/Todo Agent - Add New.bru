@@ -1,0 +1,19 @@
+meta {
+  name: Todo Agent - Add New
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/agent
+  body: text
+  auth: none
+}
+
+headers {
+  Content-Type: text/plain
+}
+
+body:text {
+  please add a todo task to buy eggs from grocery store
+}

@@ -1,0 +1,22 @@
+meta {
+  name: Ask - Out Of Scope (refused)
+  type: http
+  seq: 13
+}
+
+post {
+  url: {{baseUrl}}/api/ask
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "section": "{{section}}",
+    "question": "Who won the football world cup in 2022?"
+  }
+}

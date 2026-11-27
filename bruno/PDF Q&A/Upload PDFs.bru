@@ -1,0 +1,22 @@
+meta {
+  name: Upload PDFs to Section
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/sections/{{section}}/documents
+  body: multipartForm
+  auth: none
+}
+
+body:multipart-form {
+  files: @file(/path/to/first.pdf)
+  files: @file(/path/to/second.pdf)
+}
+
+docs {
+  Edit the file paths. Repeat the "files" field to upload several PDFs at once.
+  The PDF bytes are stored in the database. Returns 202 (status QUEUED, then indexed in the background).
+  Returns 202 immediately; a background thread reads, stores and indexes each PDF. A PDF identical to one already in the section ends as FAILED (Duplicate).
+}

@@ -1,0 +1,15 @@
+meta {
+  name: List Documents in Section
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/api/sections/{{section}}/documents
+  body: none
+  auth: none
+}
+
+docs {
+  Poll until each document is DONE (QUEUED, DOWNLOADING, PARSING, EMBEDDING, DONE, FAILED).
+}

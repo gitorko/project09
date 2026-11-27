@@ -1,0 +1,9 @@
+{
+  "version": "1",
+  "name": "Project09 - PDF Q&A",
+  "type": "collection",
+  "ignore": [
+    "node_modules",
+    ".git"
+  ]
+}

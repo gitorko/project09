@@ -3,28 +3,56 @@ spring:
     name: project09
   main:
     banner-mode: "off"
-  ai:
-    ollama:
-      base-url: http://localhost:11434
-      chat:
-        model: llama3.1
+  servlet:
+    multipart:
+      max-file-size: 500MB
+      max-request-size: 500MB
+  threads:
+    virtual:
+      enabled: true
   liquibase:
     change-log: classpath:db/changelog/db.changelog-main.yaml
   datasource:
     driver-class-name: org.postgresql.Driver
-    host: localhost
-    url: jdbc:postgresql://${spring.datasource.host}:5432/test-db
-    username: test
-    password: test@123
+    url: jdbc:postgresql://${DB_HOST:localhost}:5432/ragdb
+    username: rag
+    password: rag
     hikari:
       connection-timeout: 60000
       maximum-pool-size: 5
-      idle-timeout: 30000
       pool-name: SpringBootHikariCP
-      minimum-idle: 3
-      max-lifetime: 1800000
-      connection-test-query: SELECT 1
-      auto-commit: true
-  threads:
-    virtual:
-      enabled: true
+  ai:
+    ollama:
+      base-url: ${OLLAMA_BASE_URL:http://localhost:11434}
+      init:
+        # Pull the models below automatically at startup if they are missing.
+        pull-model-strategy: when_missing
+        timeout: 30m
+      chat:
+        model: ${OLLAMA_CHAT_MODEL:llama3.1}
+        temperature: 0.0
+        num-ctx: 4096
+      embedding:
+        model: ${OLLAMA_EMBEDDING_MODEL:mxbai-embed-large}
+    vectorstore:
+      pgvector:
+        initialize-schema: true
+        dimensions: ${EMBEDDING_DIMENSIONS:1024}   # mxbai-embed-large = 1024; nomic-embed-text = 768
+        index-type: HNSW
+        distance-type: COSINE_DISTANCE
+
+todo:
+  guard:
+    enabled: true   # classifier gate that keeps /agent to todo requests only (one extra short LLM call)
+
+rag:
+  top-k: 5
+  # Cosine similarity (0..1). Chunks below this are treated as "not in the documents".
+  similarity-threshold: ${RAG_SIMILARITY_THRESHOLD:0.55}
+  max-question-length: 500
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
