@@ -14,13 +14,18 @@ spring:
     change-log: classpath:db/changelog/db.changelog-main.yaml
   datasource:
     driver-class-name: org.postgresql.Driver
-    url: jdbc:postgresql://${DB_HOST:localhost}:5432/ragdb
-    username: rag
-    password: rag
+    url: jdbc:postgresql://${DB_HOST:localhost}:5432/${DB_NAME:ragdb}
+    username: ${DB_USER:rag}
+    password: ${DB_PASSWORD:rag}
     hikari:
       connection-timeout: 60000
       maximum-pool-size: 5
+      idle-timeout: 30000
       pool-name: SpringBootHikariCP
+      minimum-idle: 3
+      max-lifetime: 1800000
+      connection-test-query: SELECT 1
+      auto-commit: true
   ai:
     ollama:
       base-url: ${OLLAMA_BASE_URL:http://localhost:11434}

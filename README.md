@@ -17,14 +17,23 @@ Postgres + pgvector, JPA + Liquibase, Bruno for API calls.
 
 ## Prerequisites
 
-- JDK 21 (`java -version`)
+- JDK 21. Check the version:
+
+  ```bash
+  java --version     # openjdk 21
+  ```
+
 - Rancher Desktop (or Docker) running
 - [Ollama](https://ollama.com/) running (`ollama serve`; the desktop app does this for you)
 - [Bruno](https://www.usebruno.com/)
 
 ## Step-by-step
 
-### 1. Ollama models
+### 1. Ollama
+
+Download and install Ollama: [https://ollama.com/](https://ollama.com/)
+
+Pull the models (or test the chat model interactively with `ollama run llama3.1`):
 
 ```bash
 ollama pull llama3.1
@@ -35,21 +44,58 @@ The app also pulls them at startup if missing (`spring.ai.ollama.init.pull-model
 Memory is limited? Use a smaller chat model, e.g. `export OLLAMA_CHAT_MODEL=llama3.2:3b`
 (it must support tool calling for `/agent`; answer quality for PDFs will be lower).
 
-### 2. Postgres with pgvector
+### 2. Postgres DB (with pgvector)
+
+The PDF feature stores embeddings with the **pgvector** extension, so the plain `postgres:14` image from the
+earlier version of this project is no longer enough: use the `pgvector/pgvector` image (it is Postgres plus the
+extension). One database holds the todo table, the section/document tables, the PDF bytes and the vectors.
+Liquibase creates the tables; Spring AI creates the `vector_store` table.
+
+**Option A – docker compose (simplest)**
 
 ```bash
 docker compose up -d      # or: nerdctl compose up -d
 docker compose ps         # wait until "healthy"
 ```
 
-This one database (`ragdb`, user `rag`) holds the todo table, the document registry and the vectors.
-Liquibase creates the tables; Spring AI creates the `vector_store` table.
-
-### 3. Run
+**Option B – plain `docker run` (no compose)**
 
 ```bash
+docker run -p 5432:5432 --name pg-container \
+  -e POSTGRES_DB=ragdb -e POSTGRES_USER=rag -e POSTGRES_PASSWORD=rag \
+  -d pgvector/pgvector:pg16
+docker ps
+docker exec -it pg-container psql -U rag -d ragdb      # optional: open a SQL shell, \q to leave
+
+docker stop pg-container
+docker start pg-container
+```
+
+`POSTGRES_USER` becomes the container's superuser, which Spring AI needs on first start to run
+`CREATE EXTENSION vector`. The app connects with these defaults: database `ragdb`, user `rag`, password `rag`.
+
+**Prefer your own database name / user?** (for example the old `test-db` / `test`)
+
+```bash
+docker run -p 5432:5432 --name pg-container \
+  -e POSTGRES_DB=test-db -e POSTGRES_USER=test -e POSTGRES_PASSWORD='test@123' \
+  -d pgvector/pgvector:pg16
+
+export DB_NAME=test-db DB_USER=test DB_PASSWORD='test@123'   # then start the app (step 3)
+```
+
+If you create the user yourself with `CREATE USER` instead of `POSTGRES_USER`, it must be allowed to create
+extensions (simplest: `ALTER USER test WITH SUPERUSER;`), otherwise startup fails with a permission error on
+`CREATE EXTENSION`.
+
+### 3. Run (dev mode)
+
+```bash
+./gradlew clean build
 ./gradlew bootRun
 ```
+
+`build` also runs the unit tests (no database or Ollama needed for them).
 
 Check: `curl localhost:8080/actuator/health`
 
@@ -59,8 +105,16 @@ Open the Bruno collection (`bruno/` → *Open Collection*, environment **Local**
 *Get Time, Talk, Todo Agent - Get All / Add New / Search / Get by Number / Delete Task*.
 Request bodies are plain text, e.g. `please add a todo task to buy eggs from grocery store`.
 
-Note: `/agent` keeps a single shared conversation (id `10`), as before. `/talk` answers anything – the
-PDF restriction applies only to `/api/ask`.
+`/agent` only serves todo requests. Anything else (for example *what is the capital of india?*) gets the fixed reply
+*"I can only help with your todo tasks: add, list, get, search or delete them."* This is enforced twice: a small
+classifier call in front of the agent (`todo.guard.enabled`, default `true`; it costs one extra short LLM call per
+message) and a hard scope rule in the agent's system prompt. Try the **Out Of Scope** and **Prompt Injection**
+requests in the folder.
+
+Conversations are separated by the optional `X-Conversation-Id` header (letters, digits, `-`, `_`, max 64;
+default `default`). Previously every caller shared one fixed conversation (id `10`).
+
+`/talk` is the original general chat and answers anything – the restrictions apply to `/agent` and `/api/ask`.
 
 ### 5. PDF Q&A
 
@@ -135,6 +189,9 @@ your PDFs may pass gate 1 and then relies on gate 2 (a small model is a weaker g
 | `EMBEDDING_DIMENSIONS` | `1024` (must match the embedding model; `nomic-embed-text` = 768) |
 | `RAG_SIMILARITY_THRESHOLD` | `0.55` |
 | `DB_HOST` | `localhost` |
+| `DB_NAME` | `ragdb` |
+| `DB_USER` | `rag` |
+| `DB_PASSWORD` | `rag` |
 
 PDF bytes are stored in the database (`rag_document_content`, `BYTEA`), so back up Postgres to back up the PDFs. Upload size limit: 500 MB (`spring.servlet.multipart`).
 
@@ -157,15 +214,28 @@ PDF bytes are stored in the database (`rag_document_content`, `BYTEA`), so back 
 
 ## Notes on changes to the original code
 
+Nothing from the original project was dropped except where noted:
+
 - Upgraded from Spring Boot 3.4.1 / Spring AI `1.0.0-SNAPSHOT` / Gradle 8.11 to Spring Boot 4.2.0 / Spring AI 2.1.0 /
   Gradle 9.9.2 (Boot 3.4 is out of support). Boot 4 renames: `spring-boot-starter-webmvc`, and Liquibase now needs
   `spring-boot-starter-liquibase`. Spring AI 2 dropped the `.options` segment from `spring.ai.ollama.*` properties.
-  Behaviour of `/talk` and `/agent` is unchanged. JDK 21 is still used.
+  The snapshot/milestone Maven repositories are gone because release versions are used.
+- Spring AI deprecated the whole `ChatMemory` API (removal in 3.0), so conversation memory now uses the session API
+  (`SessionService` + `SessionAdvisors`), keeping the last 25 turns per conversation, in memory.
+- `HomeController` was renamed `AssistantController`; the endpoints `/time`, `/talk`, `/agent` are unchanged.
+- The todo tools changed from `@Bean Function`s to `@Tool` methods (`TodoTools`) and gained *get by number*;
+  tools now return readable results such as "No task with number 2".
 - `searchTodo` now returns a list (it used to throw when a keyword matched 2+ tasks) and matches case-insensitively.
+- `/agent` got the scope guard and per-conversation ids (see step 4).
 - The old, never-populated `SimpleVectorStore` and its RAG advisor were removed from the todo agent; pgvector is
   now the single vector store, used only by the PDF feature.
-- The Postgres setup changed from `test-db`/`test` to `ragdb`/`rag` via `docker-compose.yml`.
-- Postman collection converted to Bruno.
-- This was authored in an offline sandbox and has **not been compiled or run yet**. Run `./gradlew build` first
-  and fix any Spring AI API drift (`SearchRequest.builder()`, `Document.getText()/getScore()`,
-  `MessageChatMemoryAdvisor.builder()`, `defaultToolNames`).
+- Postgres: the image changed from `postgres:14` to `pgvector/pgvector:pg16` (pgvector is required) and the default
+  database from `test-db`/`test` to `ragdb`/`rag`; override with `DB_NAME`, `DB_USER`, `DB_PASSWORD`. The manual
+  `docker run` steps are kept in step 2. The Hikari pool settings are unchanged.
+- The Postman collection was converted to Bruno (all 7 original requests are in `bruno/Todo and Chat`).
+
+## Status
+
+`./gradlew build` succeeds with 91 unit tests (H2 for the JDBC services, mocked models, standalone MockMvc).
+Not covered by automated tests: the full Spring startup against real Postgres/Ollama, the JPQL todo search query,
+and how well your chosen Ollama model follows the scope-guard prompts. Check those with the Bruno requests.
